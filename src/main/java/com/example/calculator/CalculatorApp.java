@@ -16,8 +16,22 @@ public final class CalculatorApp {
     }
 
     private static void runCommand(String[] args) {
+        if (args.length == 4 && (args[0].equals("add") || args[0].equals("+"))) {
+            try {
+                double first = parseNumber(args[1]);
+                double second = parseNumber(args[2]);
+                double third = parseNumber(args[3]);
+                System.out.println("Result: " + Calculator.add(first, second, third));
+            } catch (ArithmeticException | IllegalArgumentException exception) {
+                System.out.println("Error: " + exception.getMessage());
+            }
+            return;
+        }
+
         if (args.length != 3) {
-            System.out.println("Usage: calc <add|subtract|multiply|divide> <number1> <number2>");
+            System.out.println(
+                    "Usage: calc <add|subtract|multiply|divide> <number1> <number2> "
+                            + "[<number3> for add]");
             return;
         }
 

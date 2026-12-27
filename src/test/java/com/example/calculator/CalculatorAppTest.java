@@ -28,6 +28,18 @@ class CalculatorAppTest {
     }
 
     @Test
+    void addsThreeNumbersFromCommandLine() {
+        assertEquals("Result: 7.0", runApp("add", "1", "2", "4"));
+    }
+
+    @Test
+    void reportsThreeNumberAdditionOverflowFromCommandLine() {
+        assertEquals(
+                "Error: Result must be finite.",
+                runApp("add", "1e308", "1e308", "1e308"));
+    }
+
+    @Test
     void reportsInvalidNumbersFromCommandLine() {
         assertEquals("Error: Please enter a valid number.", runApp("add", "five", "6"));
     }
@@ -35,7 +47,8 @@ class CalculatorAppTest {
     @Test
     void reportsInvalidArgumentCountFromCommandLine() {
         assertEquals(
-                "Usage: calc <add|subtract|multiply|divide> <number1> <number2>",
+                "Usage: calc <add|subtract|multiply|divide> <number1> <number2> "
+                        + "[<number3> for add]",
                 runApp("add", "5"));
     }
 

@@ -21,6 +21,29 @@ class CalculatorTest {
 
     @ParameterizedTest
     @CsvSource({
+        "1, 2, 4, 7",
+        "-2, 3, 1, 2",
+        "1.5, 2.25, 0.25, 4"
+    })
+    void addsThreeNumbers(double first, double second, double third, double expected) {
+        assertEquals(expected, Calculator.add(first, second, third), 1e-10);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "1e308, 1e308, 1e308",
+        "-1e308, -1e308, -1e308"
+    })
+    void threeNumberAdditionOverflowThrowsAnArithmeticException(
+            double first, double second, double third) {
+        ArithmeticException exception = assertThrows(
+                ArithmeticException.class,
+                () -> Calculator.add(first, second, third));
+        assertEquals("Result must be finite.", exception.getMessage());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
         "5, 3, 2",
         "3, 5, -2",
         "0, 0, 0",

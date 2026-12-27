@@ -8,6 +8,14 @@ public final class Calculator {
         return first + second;
     }
 
+    public static double add(double first, double second, double third) {
+        double result = first + second + third;
+        if (!Double.isFinite(result)) {
+            throw new ArithmeticException("Result must be finite.");
+        }
+        return result;
+    }
+
     public static double subtract(double first, double second) {
         return first - second;
     }
