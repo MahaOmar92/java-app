@@ -24,6 +24,10 @@ public final class Calculator {
         return first * second;
     }
 
+    public static double multiply(double first, double second, double third) {
+        return first * second * third;
+    }
+
     public static double divide(double first, double second) {
         if (second == 0.0) {
             throw new ArithmeticException("Cannot divide by zero.");
