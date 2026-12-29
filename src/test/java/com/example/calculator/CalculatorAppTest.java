@@ -35,7 +35,30 @@ class CalculatorAppTest {
     }
 
     @Test
-    void multipliesTwoNumbersInteractively() {
+    void multipliesThreeNumbersFromCommandLine() {
+        assertEquals("Result: 24.0", runApp("multiply", "2", "3", "4"));
+    }
+
+    @Test
+    void promptsForThirdNumberWhenMultiplyingInteractively() {
+        assertEquals(
+                "Enter the first number: Choose an operation (+, -, *, /): "
+                        + "Enter the second number: "
+                        + "Enter the third number (or press Enter to skip): Result: 24.0",
+                runAppWithInput("2\nmultiply\n3\n4\n"));
+    }
+
+    @Test
+    void multipliesTwoNumbersInteractivelyWhenThirdNumberIsSkipped() {
+        assertEquals(
+                "Enter the first number: Choose an operation (+, -, *, /): "
+                        + "Enter the second number: "
+                        + "Enter the third number (or press Enter to skip): Result: 6.0",
+                runAppWithInput("2\nmultiply\n3\n\n"));
+    }
+
+    @Test
+    void multipliesTwoNumbersInteractivelyWhenThirdNumberIsAbsent() {
         assertEquals(
                 "Enter the first number: Choose an operation (+, -, *, /): "
                         + "Enter the second number: Result: 6.0",
@@ -43,11 +66,13 @@ class CalculatorAppTest {
     }
 
     @Test
-    void reportsThreeOperandMultiplicationAsInvalidCommandLineUsage() {
+    void reportsInvalidOptionalThirdNumberInteractively() {
         assertEquals(
-                "Usage: calc <add|subtract|multiply|divide> <number1> <number2> "
-                        + "[<number3> for add]",
-                runApp("multiply", "2", "3", "4"));
+                "Enter the first number: Choose an operation (+, -, *, /): "
+                        + "Enter the second number: "
+                        + "Enter the third number (or press Enter to skip): "
+                        + "Error: Please enter a valid number.",
+                runAppWithInput("2\nmultiply\n3\nfour\n"));
     }
 
     @Test
@@ -66,7 +91,7 @@ class CalculatorAppTest {
     void reportsInvalidArgumentCountFromCommandLine() {
         assertEquals(
                 "Usage: calc <add|subtract|multiply|divide> <number1> <number2> "
-                        + "[<number3> for add]",
+                        + "[<number3> for add or multiply]",
                 runApp("add", "5"));
     }
 
