@@ -1,5 +1,6 @@
 package com.example.calculator;
 
+import java.util.Optional;
 import java.util.Scanner;
 
 public final class CalculatorApp {
@@ -16,12 +17,22 @@ public final class CalculatorApp {
     }
 
     private static void runCommand(String[] args) {
-        if (args.length == 4 && (args[0].equals("add") || args[0].equals("+"))) {
+        if (args.length == 4
+                && (args[0].equals("add")
+                        || args[0].equals("+")
+                        || args[0].equals("multiply")
+                        || args[0].equals("*"))) {
             try {
                 double first = parseNumber(args[1]);
                 double second = parseNumber(args[2]);
                 double third = parseNumber(args[3]);
-                System.out.println("Result: " + Calculator.add(first, second, third));
+                double result = switch (args[0]) {
+                    case "add", "+" -> Calculator.add(first, second, third);
+                    case "multiply", "*" -> Calculator.multiply(first, second, third);
+                    default -> throw new IllegalArgumentException(
+                            "Unsupported operation: " + args[0]);
+                };
+                System.out.println("Result: " + result);
             } catch (ArithmeticException | IllegalArgumentException exception) {
                 System.out.println("Error: " + exception.getMessage());
             }
@@ -31,7 +42,7 @@ public final class CalculatorApp {
         if (args.length != 3) {
             System.out.println(
                     "Usage: calc <add|subtract|multiply|divide> <number1> <number2> "
-                            + "[<number3> for add]");
+                            + "[<number3> for add or multiply]");
             return;
         }
 
@@ -65,12 +76,35 @@ public final class CalculatorApp {
             }
 
             try {
-                double result = calculate(operation, first, second);
+                double result;
+                if (operation.equals("multiply") || operation.equals("*")) {
+                    Optional<Double> third = readOptionalNumber(
+                            scanner,
+                            "Enter the third number (or press Enter to skip): ");
+                    result = third.isPresent()
+                            ? Calculator.multiply(first, second, third.get())
+                            : Calculator.multiply(first, second);
+                } else {
+                    result = calculate(operation, first, second);
+                }
                 System.out.println("Result: " + result);
             } catch (ArithmeticException | IllegalArgumentException exception) {
                 System.out.println("Error: " + exception.getMessage());
             }
         }
+    }
+
+    private static Optional<Double> readOptionalNumber(Scanner scanner, String prompt) {
+        if (!scanner.hasNextLine()) {
+            return Optional.empty();
+        }
+
+        System.out.print(prompt);
+        String input = scanner.nextLine().trim();
+        if (input.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(parseNumber(input));
     }
 
     private static Double readNumber(Scanner scanner, String prompt) {

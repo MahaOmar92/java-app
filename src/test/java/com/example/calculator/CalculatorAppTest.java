@@ -2,7 +2,9 @@ package com.example.calculator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,47 @@ class CalculatorAppTest {
     }
 
     @Test
+    void multipliesThreeNumbersFromCommandLine() {
+        assertEquals("Result: 24.0", runApp("multiply", "2", "3", "4"));
+    }
+
+    @Test
+    void promptsForThirdNumberWhenMultiplyingInteractively() {
+        assertEquals(
+                "Enter the first number: Choose an operation (+, -, *, /): "
+                        + "Enter the second number: "
+                        + "Enter the third number (or press Enter to skip): Result: 24.0",
+                runAppWithInput("2\nmultiply\n3\n4\n"));
+    }
+
+    @Test
+    void multipliesTwoNumbersInteractivelyWhenThirdNumberIsSkipped() {
+        assertEquals(
+                "Enter the first number: Choose an operation (+, -, *, /): "
+                        + "Enter the second number: "
+                        + "Enter the third number (or press Enter to skip): Result: 6.0",
+                runAppWithInput("2\nmultiply\n3\n\n"));
+    }
+
+    @Test
+    void multipliesTwoNumbersInteractivelyWhenThirdNumberIsAbsent() {
+        assertEquals(
+                "Enter the first number: Choose an operation (+, -, *, /): "
+                        + "Enter the second number: Result: 6.0",
+                runAppWithInput("2\nmultiply\n3\n"));
+    }
+
+    @Test
+    void reportsInvalidOptionalThirdNumberInteractively() {
+        assertEquals(
+                "Enter the first number: Choose an operation (+, -, *, /): "
+                        + "Enter the second number: "
+                        + "Enter the third number (or press Enter to skip): "
+                        + "Error: Please enter a valid number.",
+                runAppWithInput("2\nmultiply\n3\nfour\n"));
+    }
+
+    @Test
     void reportsThreeNumberAdditionOverflowFromCommandLine() {
         assertEquals(
                 "Error: Result must be finite.",
@@ -48,17 +91,24 @@ class CalculatorAppTest {
     void reportsInvalidArgumentCountFromCommandLine() {
         assertEquals(
                 "Usage: calc <add|subtract|multiply|divide> <number1> <number2> "
-                        + "[<number3> for add]",
+                        + "[<number3> for add or multiply]",
                 runApp("add", "5"));
     }
 
     private static String runApp(String... args) {
+        return runAppWithInput("", args);
+    }
+
+    private static String runAppWithInput(String input, String... args) {
+        InputStream originalIn = System.in;
         PrintStream originalOut = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         try {
+            System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
             System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
             CalculatorApp.main(args);
         } finally {
+            System.setIn(originalIn);
             System.setOut(originalOut);
         }
         return output.toString(StandardCharsets.UTF_8).trim();
