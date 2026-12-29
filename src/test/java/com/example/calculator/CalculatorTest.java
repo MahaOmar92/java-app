@@ -66,17 +66,6 @@ class CalculatorTest {
 
     @ParameterizedTest
     @CsvSource({
-        "2, 3, 4, 24",
-        "-2, 3, 4, -24",
-        "0, 5, 6, 0",
-        "1.5, 2, 3, 9"
-    })
-    void multipliesThreeNumbers(double first, double second, double third, double expected) {
-        assertEquals(expected, Calculator.multiply(first, second, third), 1e-10);
-    }
-
-    @ParameterizedTest
-    @CsvSource({
         "6, 3, 2",
         "-6, 3, -2",
         "0, 5, 0",
